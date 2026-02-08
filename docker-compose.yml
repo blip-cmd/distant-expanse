@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./data:/app/data
+      - ./app:/app/app
+    environment:
+      - FLASK_ENV=development
+      - FLASK_APP=app.py
+      - MODEL_SIZE=medium
+      - MAX_FILE_SIZE=2147483648
+      - UPLOAD_FOLDER=/app/data/audio
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s

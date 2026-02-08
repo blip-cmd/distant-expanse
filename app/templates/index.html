@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Distant Expanse - Offline Audio Processor</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="logo">
+          <h1>Distant Expanse</h1>
+          <p>Offline AI Processor</p>
+        </div>
+
+        <nav class="nav-menu">
+          <button class="nav-item active" data-view="local-file">
+            <span class="icon">📁</span>
+            <span>Local File</span>
+          </button>
+          <button class="nav-item" data-view="youtube">
+            <span class="icon">📺</span>
+            <span>YouTube Video</span>
+          </button>
+          <button class="nav-item" data-view="record-audio">
+            <span class="icon">🎙️</span>
+            <span>Record Audio</span>
+          </button>
+          <button class="nav-item" data-view="batch-process">
+            <span class="icon">📦</span>
+            <span>Batch Process</span>
+          </button>
+
+          <div class="divider"></div>
+
+          <button class="nav-item disabled" data-view="diarize-speakers">
+            <span class="icon">👥</span>
+            <span>Diarize Speakers</span>
+            <span class="badge">Later</span>
+          </button>
+          <button class="nav-item disabled" data-view="proofread">
+            <span class="icon">✏️</span>
+            <span>Proofread</span>
+            <span class="badge">Later</span>
+          </button>
+          <button class="nav-item disabled" data-view="free-edit">
+            <span class="icon">📝</span>
+            <span>Free Edit</span>
+            <span class="badge">Later</span>
+          </button>
+          <button class="nav-item disabled" data-view="summary">
+            <span class="icon">📊</span>
+            <span>Summary</span>
+            <span class="badge">Later</span>
+          </button>
+          <button class="nav-item disabled" data-view="translate">
+            <span class="icon">🌐</span>
+            <span>Translate</span>
+            <span class="badge">Later</span>
+          </button>
+          <button class="nav-item disabled" data-view="ai-chat">
+            <span class="icon">💬</span>
+            <span>AI Chat</span>
+            <span class="badge">Later</span>
+          </button>
+          
+          <div class="divider"></div>
+          
+          <button class="nav-item disabled" data-view="text-processing">
+            <span class="icon">📄</span>
+            <span>Text Processing</span>
+            <span class="badge">Later</span>
+          </button>
+          <button class="nav-item disabled" data-view="image-processing">
+            <span class="icon">🖼️</span>
+            <span>Image Processing</span>
+            <span class="badge">Later</span>
+          </button>
+          <button class="nav-item disabled" data-view="video-processing">
+            <span class="icon">🎬</span>
+            <span>Video Processing</span>
+            <span class="badge">Later</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="status-indicator">
+            <div class="status-dot online"></div>
+            <span>Offline Ready</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="main-content">
+        <!-- Header -->
+        <header class="header">
+          <div class="search-bar">
+            <input
+              type="text"
+              id="searchInput"
+              placeholder="Search in transcripts..."
+            />
+            <button id="searchBtn" class="btn-icon">🔍</button>
+          </div>
+          <div class="header-actions">
+            <button id="recentTranscripts" class="btn-secondary">
+              Recent Transcripts
+            </button>
+          </div>
+        </header>
+
+        <!-- Views -->
+        <div class="content-area">
+          <!-- Local File View -->
+          <div class="view active" id="local-file-view">
+            <h2>Upload Local Audio File</h2>
+            <p class="subtitle">Transcribe MP3, WAV, M4A, FLAC, and more</p>
+
+            <div class="upload-zone" id="uploadZone">
+              <div class="upload-icon">📁</div>
+              <h3>Drag & drop audio file here</h3>
+              <p>or</p>
+              <button class="btn-primary" id="selectFileBtn">
+                Select File
+              </button>
+              <input
+                type="file"
+                id="fileInput"
+                accept="audio/*,video/*"
+                hidden
+              />
+              <p class="file-info">
+                Supported formats: MP3, WAV, M4A, FLAC, OGG, WebM
+              </p>
+            </div>
+
+            <div class="processing-area hidden" id="processingArea">
+              <div class="file-card">
+                <div class="file-info-header">
+                  <h3 id="fileName">filename.mp3</h3>
+                  <span class="file-size" id="fileSize">0 MB</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <p class="progress-text" id="progressText">Processing...</p>
+              </div>
+            </div>
+
+            <div class="result-area hidden" id="resultArea">
+              <div class="result-header">
+                <h3>Transcription Result</h3>
+                <div class="result-actions">
+                  <button class="btn-secondary" id="editBtn">Edit</button>
+                  <button class="btn-secondary" id="copyBtn">Copy</button>
+                  <select id="exportFormat" class="select-small">
+                    <option value="txt">TXT</option>
+                    <option value="srt">SRT</option>
+                    <option value="vtt">VTT</option>
+                    <option value="json">JSON</option>
+                  </select>
+                  <button class="btn-primary" id="exportBtn">Export</button>
+                </div>
+              </div>
+              <div class="transcript-container">
+                <div
+                  id="transcriptContent"
+                  class="transcript-text"
+                  contenteditable="false"
+                ></div>
+              </div>
+              <div class="transcript-meta">
+                <span id="wordCount">0 words</span>
+                <span id="duration">0:00</span>
+                <span id="language">Unknown</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- YouTube View -->
+          <div class="view" id="youtube-view">
+            <h2>Process YouTube Video</h2>
+            <p class="subtitle">
+              Download and transcribe YouTube videos offline
+            </p>
+
+            <div class="youtube-input-area">
+              <div class="input-group">
+                <input
+                  type="text"
+                  id="youtubeUrl"
+                  placeholder="Paste YouTube URL here..."
+                />
+                <button class="btn-primary" id="processYoutubeBtn">
+                  Process
+                </button>
+              </div>
+              <p class="help-text">
+                After download, video will be processed completely offline
+              </p>
+            </div>
+
+            <div class="youtube-info hidden" id="youtubeInfo">
+              <div class="video-card">
+                <img
+                  id="videoThumbnail"
+                  src=""
+                  alt="Video thumbnail"
+                  class="video-thumbnail"
+                />
+                <div class="video-details">
+                  <h3 id="videoTitle">Video Title</h3>
+                  <p id="videoUploader">Uploader</p>
+                  <p id="videoDuration">Duration: 0:00</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Record Audio View -->
+          <div class="view" id="record-audio-view">
+            <h2>Record Audio</h2>
+            <p class="subtitle">Real-time transcription coming soon</p>
+
+            <div class="recorder-area">
+              <div class="recorder-controls">
+                <button class="btn-record" id="recordBtn">
+                  <span class="record-icon">⏺</span>
+                  <span>Start Recording</span>
+                </button>
+              </div>
+              <div class="recorder-status hidden" id="recorderStatus">
+                <div class="recording-indicator">
+                  <div class="pulse"></div>
+                  <span id="recordingTime">0:00</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Batch Process View -->
+          <div class="view" id="batch-process-view">
+            <h2>Batch Processing</h2>
+            <p class="subtitle">Process multiple files at once</p>
+
+            <div class="batch-upload-area">
+              <button class="btn-primary" id="selectMultipleBtn">
+                Select Multiple Files
+              </button>
+              <input
+                type="file"
+                id="multipleFilesInput"
+                accept="audio/*,video/*"
+                multiple
+                hidden
+              />
+            </div>
+
+            <div class="batch-list" id="batchList">
+              <!-- Batch items will be added here -->
+            </div>
+          </div>
+
+          <!-- Transcripts List (Popup) -->
+          <div class="modal hidden" id="transcriptsModal">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h2>Recent Transcripts</h2>
+                <button class="modal-close" id="closeModal">×</button>
+              </div>
+              <div class="transcripts-list" id="transcriptsList">
+                <!-- Transcripts will be loaded here -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  </body>
+</html>
